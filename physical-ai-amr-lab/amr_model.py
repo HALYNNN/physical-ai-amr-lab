@@ -1,6 +1,23 @@
 import mujoco
 
-def make_amr_model(friction: float = 1.0, slope_deg: float = 0.0, payload_kg: float = 5.0):
+def make_amr_model(
+    friction: float = 1.0,
+    slope_deg: float = 0.0,
+    payload_kg: float = 5.0,
+    with_cargo: bool = False,
+    cargo_friction: float = 0.6,
+):
+    cargo_xml = ""
+    if with_cargo:
+        cargo_xml = f"""
+        <body name="cargo" pos="0 0 0.285">
+          <freejoint/>
+          <geom name="cargo_box" type="box" size="0.08 0.08 0.05" mass="2"
+                priority="1" friction="{cargo_friction} 0.005 0.0001"
+                rgba="1 0.5 0 1"/>
+        </body>
+        """
+
     xml = f"""
     <mujoco>
       <option timestep="0.002" integrator="implicitfast"/>
@@ -25,6 +42,7 @@ def make_amr_model(friction: float = 1.0, slope_deg: float = 0.0, payload_kg: fl
                   friction="{friction} 0.005 0.0001"/>
           </body>
         </body>
+        {cargo_xml}
       </worldbody>
       <actuator>
         <velocity name="left_m" joint="left_j" kv="0.5" forcerange="-2 2"/>
@@ -40,4 +58,4 @@ def run_drive(friction: float = 1.0, slope_deg: float = 0.0, payload_kg: float =
     data.ctrl[:] = [5.0, 5.0]
     for _ in range(steps):
         mujoco.mj_step(model, data)
-    return float(data.qpos[0]), float(data.qpos[2])  # (이동거리 x, 높이 z)
+    return float(data.qpos[0]), float(data.qpos[2])
