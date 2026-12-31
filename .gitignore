@@ -1,3 +1,14 @@
-.pytest_cache/
+# Environment variables (never commit real secrets)
+.env
+
+# Python
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Trained RL models (binary artifacts — regenerate with train_amr_ppo.py / rl/train_cartpole.py)
+rl/*.zip
+
+# MuJoCo runtime logs
+MJDATA.TXT
+MUJOCO_LOG.TXT
